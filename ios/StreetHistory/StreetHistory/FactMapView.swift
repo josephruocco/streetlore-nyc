@@ -254,18 +254,18 @@ struct FactMapView: View {
                         if !showSearch { searchText = "" }
                     } label: {
                         Image(systemName: showSearch ? "xmark" : "magnifyingglass")
-                            .font(.caption.weight(.bold))
+                            .font(.sign(.caption).weight(.bold))
                             .padding(10)
-                            .background(.ultraThinMaterial, in: Circle())
+                            .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 4))
                     }
 
                     Button {
                         enterNearbyMode()
                     } label: {
                         Image(systemName: nearbyMode ? "location.fill" : "location")
-                            .font(.caption.weight(.bold))
+                            .font(.sign(.caption).weight(.bold))
                             .padding(10)
-                            .background(nearbyMode ? AnyShapeStyle(Color(red: 0.40, green: 0.24, blue: 0.14)) : AnyShapeStyle(.ultraThinMaterial), in: Circle())
+                            .background(nearbyMode ? AnyShapeStyle(Theme.sign) : AnyShapeStyle(Color(.systemBackground)), in: RoundedRectangle(cornerRadius: 4))
                             .foregroundStyle(nearbyMode ? .white : .primary)
                     }
                 }
@@ -282,7 +282,7 @@ struct FactMapView: View {
                                 .autocorrectionDisabled()
                         }
                         .padding(12)
-                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 4))
                         .padding(.horizontal, 16)
                         .padding(.top, 8)
 
@@ -305,7 +305,7 @@ struct FactMapView: View {
                                                     .fill(markerColor(fact.confidence))
                                                     .frame(width: 8, height: 8)
                                                 Text(prettifyStreetName(fact.street_name))
-                                                    .font(.subheadline.weight(.medium))
+                                                    .font(.sign(.subheadline).weight(.medium))
                                                     .foregroundStyle(Color.primary)
                                                 Spacer()
                                             }
@@ -314,7 +314,7 @@ struct FactMapView: View {
                                         }
                                     }
                                 }
-                                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                                .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 4))
                                 .padding(.horizontal, 16)
                                 .padding(.top, 4)
                             }
@@ -339,26 +339,26 @@ struct FactMapView: View {
             if vm.isLoading {
                 ProgressView("Loading facts…")
                     .padding()
-                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                    .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 4))
             }
 
             if let error = vm.errorText {
                 VStack(spacing: 10) {
                     Image(systemName: "exclamationmark.triangle")
-                        .font(.title2)
+                        .font(.sign(.title2))
                     Text(error)
-                        .font(.caption)
+                        .font(.sign(.caption))
                         .multilineTextAlignment(.center)
                     Button("Retry") {
                         Task { await vm.retry() }
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .font(.sign(.subheadline).weight(.semibold))
                     .padding(.horizontal, 16).padding(.vertical, 8)
-                    .background(Color(red: 0.40, green: 0.24, blue: 0.14), in: Capsule())
+                    .background(Theme.sign, in: RoundedRectangle(cornerRadius: 4))
                     .foregroundStyle(.white)
                 }
                 .padding()
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 4))
             }
         }
         .task {
@@ -397,25 +397,28 @@ struct FactMapView: View {
         VStack(spacing: 6) {
             HStack(spacing: 6) {
                 Image(systemName: "location.fill")
-                    .font(.caption2.weight(.bold))
+                    .font(.sign(.caption2).weight(.bold))
                 Text("Near you")
-                    .font(.caption.weight(.bold))
+                    .font(.sign(.caption).weight(.bold))
                 Text("·")
                     .foregroundStyle(.secondary)
                 Text("\(nearbyIndex + 1) of \(min(nearbyFacts.count, 20))")
-                    .font(.caption)
+                    .font(.sign(.caption))
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button {
                     nearbyMode = false
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.body)
+                        .font(.sign(.body))
                         .foregroundStyle(.secondary)
                 }
             }
-            .foregroundStyle(Color(red: 0.40, green: 0.24, blue: 0.14))
-            .padding(.horizontal, 18)
+            .foregroundStyle(Theme.accent)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 4))
+            .padding(.horizontal, 16)
 
             TabView(selection: $nearbyIndex) {
                 ForEach(Array(nearbyFacts.prefix(20).enumerated()), id: \.element.id) { idx, fact in
@@ -432,21 +435,19 @@ struct FactMapView: View {
     private var factCountBadge: some View {
         HStack(spacing: 6) {
             Image(systemName: "mappin.circle.fill")
-                .font(.caption.weight(.bold))
+                .font(.sign(.caption).weight(.bold))
             Text("\(vm.facts.count) streets")
-                .font(.caption.weight(.bold))
+                .font(.sign(.caption).weight(.bold))
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(.ultraThinMaterial, in: Capsule())
+        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 4))
     }
 
     private func factCard(_ fact: FactMapItem, showDistance: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(prettifyStreetName(fact.street_name))
-                    .font(.headline.weight(.bold))
-                    .foregroundStyle(Color.black.opacity(0.92))
+                SignPlate(name: prettifyStreetName(fact.street_name), size: 24)
 
                 Spacer()
 
@@ -455,7 +456,7 @@ struct FactMapView: View {
                         selectedFact = nil
                     } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .font(.title3)
+                            .font(.sign(.title3))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -464,29 +465,29 @@ struct FactMapView: View {
             HStack(spacing: 10) {
                 if let namesake = fact.namesake, !namesake.isEmpty {
                     Text("Named for: \(namesake)")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(Color(red: 0.40, green: 0.24, blue: 0.14))
+                        .font(.sign(.caption).weight(.semibold))
+                        .foregroundStyle(Theme.accent)
                 }
                 if showDistance, let dist = distanceText(fact) {
                     Text(dist)
-                        .font(.caption2.weight(.semibold))
+                        .font(.sign(.caption2).weight(.semibold))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
-                        .background(Color.black.opacity(0.06), in: Capsule())
+                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 4))
                         .foregroundStyle(.secondary)
                 }
             }
 
             Text(fact.fact_text)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(Color.black.opacity(0.85))
+                .font(.sign(.subheadline).weight(.medium))
+                .foregroundStyle(.primary)
                 .lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack {
                 if let source = fact.source_label {
                     Text(source)
-                        .font(.caption2.weight(.semibold))
+                        .font(.sign(.caption2).weight(.semibold))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -495,32 +496,31 @@ struct FactMapView: View {
         }
         .padding(18)
         .background(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(Color.white)
+            RoundedRectangle(cornerRadius: 4)
+                .fill(Color(.systemBackground))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(Color.black.opacity(0.08), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 4)
+                .stroke(Color(.separator), lineWidth: 1)
         )
-        .shadow(color: Color.black.opacity(0.12), radius: 16, x: 0, y: 8)
         .padding(.horizontal, 16)
     }
 
     private func confidencePill(_ confidence: Double) -> some View {
         let pct = Int(confidence * 100)
         return Text("\(pct)%")
-            .font(.caption2.weight(.bold))
+            .font(.sign(.caption2).weight(.bold))
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(markerColor(confidence).opacity(0.15), in: Capsule())
+            .background(markerColor(confidence).opacity(0.15), in: RoundedRectangle(cornerRadius: 4))
             .foregroundStyle(markerColor(confidence))
     }
 
     private func markerColor(_ confidence: Double) -> Color {
         if confidence >= 0.85 {
-            return Color(red: 0.21, green: 0.46, blue: 0.27)
+            return Theme.accent
         } else if confidence >= 0.65 {
-            return Color(red: 0.50, green: 0.33, blue: 0.11)
+            return .secondary
         } else {
             return Color(red: 0.61, green: 0.24, blue: 0.19)
         }

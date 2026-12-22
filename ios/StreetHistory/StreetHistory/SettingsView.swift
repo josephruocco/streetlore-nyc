@@ -135,7 +135,7 @@ struct SettingsView: View {
                 } footer: {
                     Text(demo.activeName == nil
                         ? "Pretend you're standing on any street to preview its card."
-                        : "Simulating \(demo.activeName!). The Street tab shows this street until you turn it off.")
+                        : "Simulating \(demo.activeName!). The Street tab shows this street until you turn it off.").font(.sign(.footnote))
                 }
 
                 Section("Help") {

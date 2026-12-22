@@ -44,7 +44,7 @@ struct StreetHistoryApp: App {
     @AppStorage("appTheme") private var appTheme = AppTheme.system.rawValue
     @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
 
-    private let accent = Color(red: 0.40, green: 0.24, blue: 0.14)
+    private let accent = Theme.accent
 
     var body: some Scene {
         WindowGroup {
@@ -69,6 +69,7 @@ struct StreetHistoryApp: App {
                     tabBar
                 }
                 .tint(accent)
+                .environment(\.font, .sign(.body))
                 .preferredColorScheme(AppTheme(rawValue: appTheme)?.colorScheme)
 
                 if showLaunch {
@@ -109,7 +110,7 @@ struct StreetHistoryApp: App {
                         Image(systemName: tab == .favorites && selectedTab == .favorites ? "heart.fill" : tab.icon)
                             .font(.system(size: 20, weight: .semibold))
                         Text(tab.label)
-                            .font(.system(size: 10, weight: .semibold))
+                            .font(.sign(.caption2).weight(.semibold))
                     }
                     .frame(maxWidth: .infinity)
                     .foregroundStyle(selectedTab == tab ? accent : Color.secondary)
@@ -134,6 +135,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil
     ) -> Bool {
         UNUserNotificationCenter.current().delegate = notificationDelegate
+        UINavigationBar.appearance().largeTitleTextAttributes = [.font: Theme.uiFont(34, .heavy)]
+        UINavigationBar.appearance().titleTextAttributes = [.font: Theme.uiFont(17, .bold)]
         return true
     }
 }

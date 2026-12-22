@@ -149,9 +149,9 @@ struct NeighborhoodGuideBrowserView: View {
                             } label: {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(guide.neighborhood)
-                                        .font(.headline)
+                                        .font(.sign(.headline))
                                     Text(guide.summary)
-                                        .font(.caption)
+                                        .font(.sign(.caption))
                                         .foregroundStyle(.secondary)
                                         .lineLimit(2)
                                 }
@@ -175,35 +175,34 @@ struct NeighborhoodGuideDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(guide.neighborhood)
-                            .font(.system(size: 34, weight: .black, design: .rounded))
+                        SignPlate(name: guide.neighborhood)
                         Text(guide.borough)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(Color(red: 0.40, green: 0.24, blue: 0.14))
+                            .font(.sign(.subheadline).weight(.semibold))
+                            .foregroundStyle(Theme.accent)
                         Text(guide.summary)
-                            .font(.body)
+                            .font(.sign(.body))
                             .foregroundStyle(.secondary)
                     }
 
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Named streets to explore")
-                            .font(.headline.weight(.bold))
+                            .font(.sign(.headline).weight(.bold))
 
                         ForEach(guide.streets, id: \.self) { street in
                             HStack(alignment: .top, spacing: 10) {
                                 Text("•")
-                                    .font(.body.weight(.bold))
+                                    .font(.sign(.body).weight(.bold))
                                 Text(street)
-                                    .font(.body)
+                                    .font(.sign(.body))
                             }
                         }
                     }
                     .padding(18)
-                    .background(Color(red: 0.95, green: 0.92, blue: 0.84), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 4))
                 }
                 .padding(20)
             }
-            .background(Color(red: 0.92, green: 0.89, blue: 0.84).ignoresSafeArea())
+            .background(Color(.systemBackground).ignoresSafeArea())
             .navigationTitle("Explore")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

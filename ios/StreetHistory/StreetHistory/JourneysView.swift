@@ -4,8 +4,8 @@ struct JourneysView: View {
     @ObservedObject var journeyStore: JourneyStore
     @StateObject private var collection = CollectionStore()
 
-    private let accent = Color(red: 0.40, green: 0.24, blue: 0.14)
-    private let green = Color(red: 0.0, green: 0.42, blue: 0.30)
+    private let accent = Theme.accent
+    private let green = Theme.accent
 
     private let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -51,7 +51,7 @@ struct JourneysView: View {
                     } header: {
                         Text("Rare finds")
                     } footer: {
-                        Text("Tiny courts, lanes, and walks most people never set foot on.")
+                        Text("Tiny courts, lanes, and walks most people never set foot on.").font(.sign(.footnote))
                     }
                 }
 
@@ -78,18 +78,18 @@ struct JourneysView: View {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 16) {
                     Image(systemName: "signpost.right.and.left.fill")
-                        .font(.title)
+                        .font(.sign(.title))
                         .foregroundStyle(accent)
                     VStack(alignment: .leading, spacing: 2) {
                         if collection.totalStoried > 0 {
                             Text("\(journeyStore.streetsExploredCount) of \(collection.totalStoried)")
-                                .font(.system(size: 30, weight: .black, design: .rounded))
+                                .font(.sign(size: 30).weight(.heavy))
                         } else {
                             Text("\(journeyStore.streetsExploredCount)")
-                                .font(.system(size: 30, weight: .black, design: .rounded))
+                                .font(.sign(size: 30).weight(.heavy))
                         }
                         Text("storied streets explored")
-                            .font(.subheadline)
+                            .font(.sign(.subheadline))
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -97,7 +97,7 @@ struct JourneysView: View {
 
                 if journeyStore.currentStreak > 0 {
                     Label("\(journeyStore.currentStreak) day streak", systemImage: "flame.fill")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.sign(.subheadline).weight(.semibold))
                         .foregroundStyle(.orange)
                 }
 
@@ -106,12 +106,12 @@ struct JourneysView: View {
                     preview: SharePreview("My StreetLore progress", image: shareImage)
                 ) {
                     Label("Share progress", systemImage: "square.and.arrow.up")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.sign(.subheadline).weight(.semibold))
                 }
             }
             .padding(.vertical, 6)
         } footer: {
-            Text("Every named street you pass with the app open counts, journey or not.")
+            Text("Every named street you pass with the app open counts, journey or not.").font(.sign(.footnote))
         }
     }
 
@@ -123,10 +123,10 @@ struct JourneysView: View {
                     ForEach(bars) { b in
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
-                                Text(b.borough).font(.subheadline.weight(.semibold))
+                                Text(b.borough).font(.sign(.subheadline).weight(.semibold))
                                 Spacer()
                                 Text("\(b.explored)/\(b.total)")
-                                    .font(.caption.weight(.semibold))
+                                    .font(.sign(.caption).weight(.semibold))
                                     .foregroundStyle(.secondary)
                             }
                             ProgressView(value: b.fraction)
@@ -157,9 +157,9 @@ struct JourneysView: View {
             Image(systemName: "rosette")
                 .foregroundStyle(green)
             VStack(alignment: .leading) {
-                Text(n.neighborhood).font(.headline)
+                Text(n.neighborhood).font(.sign(.headline))
                 Text("All \(n.total) streets explored")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.sign(.caption)).foregroundStyle(.secondary)
             }
             Spacer()
             ShareLink(
@@ -174,10 +174,10 @@ struct JourneysView: View {
     private func neighborhoodProgressRow(_ n: NeighborhoodProgress) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(n.neighborhood).font(.subheadline.weight(.semibold))
+                Text(n.neighborhood).font(.sign(.subheadline).weight(.semibold))
                 Spacer()
                 Text("\(n.explored)/\(n.total)")
-                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    .font(.sign(.caption).weight(.semibold)).foregroundStyle(.secondary)
             }
             ProgressView(value: n.fraction).tint(accent)
         }
@@ -194,7 +194,7 @@ struct JourneysView: View {
             } header: {
                 Text("Current walk")
             } footer: {
-                Text("Journeys record automatically as you walk. A new one starts after a break.")
+                Text("Journeys record automatically as you walk. A new one starts after a break.").font(.sign(.footnote))
             }
         }
     }
@@ -218,21 +218,21 @@ struct JourneysView: View {
         VStack(alignment: .leading, spacing: 6) {
             if let crossing = visit.boroughCrossing {
                 Text(crossing)
-                    .font(.caption.weight(.bold))
+                    .font(.sign(.caption).weight(.bold))
                     .foregroundStyle(green)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .background(green.opacity(0.12), in: Capsule())
+                    .background(green.opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
             }
-            Text(visit.streetName).font(.headline)
+            Text(visit.streetName).font(.sign(.headline))
             Text(dateFormatter.string(from: visit.timestamp))
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.sign(.caption)).foregroundStyle(.secondary)
             if let cross = visit.crossStreet, !cross.isEmpty {
-                Text("Near \(cross)").font(.caption).foregroundStyle(.secondary)
+                Text("Near \(cross)").font(.sign(.caption)).foregroundStyle(.secondary)
             }
             if let fact = visit.factSnippet, !fact.isEmpty,
                !fact.contains("still being researched") {
-                Text(fact).font(.subheadline).lineLimit(3)
+                Text(fact).font(.sign(.subheadline)).lineLimit(3)
             }
         }
         .padding(.vertical, 4)

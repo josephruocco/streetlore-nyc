@@ -41,7 +41,7 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            Color(red: 0.92, green: 0.89, blue: 0.84)
+            Color(.systemBackground)
                 .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
@@ -118,7 +118,7 @@ struct ContentView: View {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
         return Text("StreetLore v\(version) (\(build))")
-            .font(.caption2)
+            .font(.sign(.caption2))
             .foregroundStyle(.tertiary)
             .frame(maxWidth: .infinity)
             .padding(.top, 6)
@@ -130,15 +130,15 @@ struct ContentView: View {
                 Button("Enable Location") {
                     lm.requestPermissionAndStart()
                 }
-                .font(.subheadline.weight(.semibold))
+                .font(.sign(.subheadline).weight(.semibold))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .background(Color.black.opacity(0.82), in: Capsule())
+                .background(Theme.sign, in: RoundedRectangle(cornerRadius: 4))
                 .foregroundStyle(.white)
             } else {
                 Label(isUpdating ? "Updating" : "Live", systemImage: isUpdating ? "location.circle.fill" : "dot.radiowaves.left.and.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(isUpdating ? Color(red: 0.42, green: 0.27, blue: 0.17) : Color(red: 0.12, green: 0.22, blue: 0.28))
+                    .font(.sign(.caption).weight(.semibold))
+                    .foregroundStyle(isUpdating ? Theme.accent : Color.secondary)
             }
 
             Spacer()
@@ -148,8 +148,8 @@ struct ContentView: View {
                     showExploreBrowser = true
                 } label: {
                     Image(systemName: "map")
-                        .font(.headline)
-                        .foregroundStyle(Color.black.opacity(0.72))
+                        .font(.sign(.headline))
+                        .foregroundStyle(.primary)
                 }
 
                 Button {
@@ -158,29 +158,29 @@ struct ContentView: View {
                     if let session = journeyStore.currentSession, session.visits.count > 1 {
                         HStack(spacing: 8) {
                             Image(systemName: "figure.walk")
-                                .font(.caption.weight(.bold))
+                                .font(.sign(.caption).weight(.bold))
                             Text("\(session.visits.count)")
-                                .font(.caption.weight(.bold))
+                                .font(.sign(.caption).weight(.bold))
                         }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 8)
-                        .background(Color.black.opacity(0.82), in: Capsule())
+                        .background(Theme.sign, in: RoundedRectangle(cornerRadius: 4))
                         .foregroundStyle(.white)
                     } else {
                         Image(systemName: "figure.walk.circle")
-                            .font(.headline)
-                            .foregroundStyle(Color.black.opacity(0.72))
+                            .font(.sign(.headline))
+                            .foregroundStyle(.primary)
                     }
                 }
             }
 
             if !isAuthorized {
                 Text(statusText(lm.status))
-                    .font(.caption)
+                    .font(.sign(.caption))
                     .foregroundStyle(.secondary)
             } else if let lastUpdated = vm.lastUpdatedText {
                 Text(lastUpdated)
-                    .font(.caption)
+                    .font(.sign(.caption))
                     .foregroundStyle(.secondary)
             }
         }
@@ -197,16 +197,6 @@ struct ContentView: View {
                         inlineError(err)
                     }
                 }
-                .padding(22)
-                .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Color(red: 0.985, green: 0.975, blue: 0.95))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .stroke(Color.black.opacity(0.08), lineWidth: 1)
-                )
-                .shadow(color: Color.black.opacity(0.08), radius: 12, x: 0, y: 6)
                 .transition(.asymmetric(
                     insertion: .move(edge: .bottom).combined(with: .opacity),
                     removal: .opacity
@@ -236,30 +226,30 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Image(systemName: "figure.walk")
-                        .font(.caption.weight(.bold))
-                    Text("This walk — \(session.visits.count) streets")
-                        .font(.caption.weight(.bold))
+                        .font(.sign(.caption).weight(.bold))
+                    Text("This walk, \(session.visits.count) streets")
+                        .font(.sign(.caption).weight(.bold))
                     Spacer()
                 }
-                .foregroundStyle(Color(red: 0.40, green: 0.24, blue: 0.14))
+                .foregroundStyle(Theme.accent)
 
                 ForEach(session.visits.dropLast().reversed()) { visit in
                     VStack(alignment: .leading, spacing: 6) {
                         Text(visit.streetName)
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(Color.black.opacity(0.88))
+                            .font(.sign(.subheadline).weight(.bold))
+                            .foregroundStyle(.primary)
 
                         if let cross = visit.crossStreet, !cross.isEmpty {
                             Text("near \(cross)")
-                                .font(.caption)
+                                .font(.sign(.caption))
                                 .foregroundStyle(.secondary)
                         }
 
                         if let fact = visit.factSnippet, !fact.isEmpty,
                            !fact.contains("still being researched") {
                             Text(fact)
-                                .font(.caption)
-                                .foregroundStyle(Color.black.opacity(0.7))
+                                .font(.sign(.caption))
+                                .foregroundStyle(.primary)
                                 .lineLimit(2)
                                 .lineSpacing(2)
                         }
@@ -267,12 +257,12 @@ struct ContentView: View {
                     .padding(14)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(Color(red: 0.985, green: 0.975, blue: 0.95))
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(Color(.systemBackground))
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .stroke(Color.black.opacity(0.06), lineWidth: 1)
+                        RoundedRectangle(cornerRadius: 4)
+                            .stroke(Color(.separator), lineWidth: 1)
                     )
                 }
             }
@@ -289,18 +279,20 @@ struct ContentView: View {
                     wikipediaSourceURL: historyImageSourceURL(card)
                 )
                 .frame(height: 220)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 4))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .stroke(Color.black.opacity(0.08), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 4)
+                        .stroke(Color(.separator), lineWidth: 1)
                 )
             }
 
-            HStack(alignment: .top) {
-                Text(card.canonical_street ?? "Unknown street")
-                    .font(.system(size: 34, weight: .black, design: .rounded))
-                    .foregroundStyle(Color.black.opacity(0.94))
-                    .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 6) {
+                    SignPlate(name: card.canonical_street ?? "Unknown street", size: 40)
+                    if let cross = card.cross_street, !cross.isEmpty {
+                        SignPlate(name: cross, size: 20)
+                    }
+                }
 
                 Spacer()
 
@@ -311,10 +303,10 @@ struct ContentView: View {
                         }
                     } label: {
                         Image(systemName: journeyStore.isFavorite(streetName) ? "heart.fill" : "heart")
-                            .font(.title2.weight(.semibold))
+                            .font(.sign(.title2).weight(.semibold))
                             .foregroundStyle(journeyStore.isFavorite(streetName)
                                 ? Color(red: 0.75, green: 0.22, blue: 0.17)
-                                : Color.black.opacity(0.3))
+                                : Color.secondary)
                     }
                     .buttonStyle(.plain)
                 }
@@ -322,14 +314,12 @@ struct ContentView: View {
 
             if let placement = placementLine(card) {
                 Text(placement)
-                    .font(.subheadline)
-                    .foregroundStyle(Color.black.opacity(0.55))
+                    .font(.sign(.subheadline))
+                    .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            if let cross = card.cross_street, !cross.isEmpty {
-                labelChip(title: "Crossing", value: cross)
-            }
+            RoadLine().padding(.top, 4)
         }
     }
 
@@ -353,52 +343,43 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 18) {
             let historyParts = splitHistory(card)
 
-            HStack(alignment: .firstTextBaseline) {
-                Text("History")
-                    .font(.headline.weight(.bold))
-            }
-
             if let deck = historyParts.deck {
                 Text(deck)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Color(red: 0.40, green: 0.24, blue: 0.14))
+                    .font(.sign(.title3).weight(.bold))
                     .lineSpacing(3)
-                    .frame(maxWidth: 305, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
             if let body = historyParts.body {
                 Text(body)
-                    .font(.system(size: 17, weight: .regular, design: .serif))
-                    .foregroundStyle(Color.black.opacity(0.95))
-                    .lineSpacing(6)
-                    .frame(maxWidth: 305, alignment: .leading)
+                    .font(.sign(.body))
+                    .foregroundStyle(.primary)
+                    .lineSpacing(5)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("No street-name history loaded yet.")
-                    .font(.body.weight(.medium))
+                    .font(.sign(.body).weight(.medium))
                     .foregroundStyle(.secondary)
             }
 
             Rectangle()
-                .fill(Color.black.opacity(0.10))
+                .fill(Color(.separator))
                 .frame(height: 1)
 
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(historySource(card)?.label == nil ? "Coverage note" : "Source")
-                        .font(.caption.weight(.bold))
-                        .tracking(0.6)
+                        .font(.sign(.caption).weight(.bold))
                         .foregroundStyle(.secondary)
 
                     if let source = historySource(card), let label = source.label, !label.isEmpty {
                         Text(label)
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Color.black.opacity(0.84))
+                            .font(.sign(.footnote).weight(.semibold))
+                            .foregroundStyle(.primary)
                     } else {
                         Text("This entry still needs a proper namesake source.")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Color.black.opacity(0.72))
+                            .font(.sign(.footnote).weight(.semibold))
+                            .foregroundStyle(.primary)
                     }
                 }
 
@@ -411,11 +392,11 @@ struct ContentView: View {
                     Link(destination: url) {
                         HStack(spacing: 6) {
                             Text("Open")
-                                .font(.caption.weight(.semibold))
+                                .font(.sign(.caption).weight(.semibold))
                             Image(systemName: "arrow.up.right.square")
-                                .font(.caption.weight(.semibold))
+                                .font(.sign(.caption).weight(.semibold))
                         }
-                        .foregroundStyle(Color(red: 0.40, green: 0.24, blue: 0.14))
+                        .foregroundStyle(Theme.accent)
                     }
                 }
             }
@@ -427,62 +408,53 @@ struct ContentView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 3) {
                             Text("Street context")
-                                .font(.footnote.weight(.bold))
-                                .foregroundStyle(Color.black.opacity(0.88))
+                                .font(.sign(.footnote).weight(.bold))
+                                .foregroundStyle(.primary)
                             Text("Nearby places if you want extra context.")
-                                .font(.caption)
+                                .font(.sign(.caption))
                                 .foregroundStyle(.secondary)
                         }
 
                         Spacer()
 
                         Text("\(uniqueNearby(card.nearby).count)")
-                            .font(.caption.weight(.bold))
+                            .font(.sign(.caption).weight(.bold))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
-                            .background(Color.black.opacity(0.05), in: Capsule())
+                            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 4))
                             .foregroundStyle(.secondary)
 
                         Image(systemName: "chevron.right")
-                            .font(.caption.weight(.bold))
+                            .font(.sign(.caption).weight(.bold))
                             .foregroundStyle(.secondary)
                     }
                     .padding(14)
-                    .background(Color(red: 0.94, green: 0.92, blue: 0.87), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 4))
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(20)
-        .background(
-            Color(red: 0.95, green: 0.92, blue: 0.84),
-            in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(Color.black.opacity(0.06), lineWidth: 1)
-        )
     }
 
     private func inlineError(_ message: String) -> some View {
         Text(message)
-            .font(.caption)
+            .font(.sign(.caption))
             .foregroundStyle(.red)
             .padding(12)
-            .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 4))
     }
 
     private func emptyState(title: String, body: String, systemImage: String) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Image(systemName: systemImage)
                 .font(.system(size: 28, weight: .semibold))
-                .foregroundStyle(Color(red: 0.42, green: 0.27, blue: 0.17))
+                .foregroundStyle(Theme.accent)
 
             Text(title)
-                .font(.title2.weight(.bold))
+                .font(.sign(.title2).weight(.bold))
 
             Text(body)
-                .font(.body)
+                .font(.sign(.body))
                 .foregroundStyle(.secondary)
                 .lineSpacing(3)
 
@@ -493,28 +465,13 @@ struct ContentView: View {
         .padding(22)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color.white.opacity(0.90))
+            RoundedRectangle(cornerRadius: 4)
+                .fill(Color(.systemBackground))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(Color.black.opacity(0.06), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 4)
+                .stroke(Color(.separator), lineWidth: 1)
         )
-    }
-
-    private func labelChip(title: String, value: String) -> some View {
-        HStack(spacing: 6) {
-            Text(title.uppercased())
-                .font(.caption2.weight(.black))
-                .tracking(0.9)
-                .foregroundStyle(.secondary)
-            Text(value)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.black.opacity(0.86))
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 7)
-        .background(Color(red: 0.93, green: 0.92, blue: 0.90), in: Capsule())
     }
 
     private func categoryColor(_ category: String) -> Color {
@@ -628,10 +585,10 @@ struct ContentView: View {
 
     private var historyImageFallback: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.black.opacity(0.05))
+            RoundedRectangle(cornerRadius: 4)
+                .fill(Color(.secondarySystemBackground))
             Image(systemName: "photo")
-                .font(.title2.weight(.semibold))
+                .font(.sign(.title2).weight(.semibold))
                 .foregroundStyle(.secondary)
         }
     }
@@ -730,19 +687,19 @@ private struct StreetContextPage: View {
 
                             VStack(alignment: .leading, spacing: 6) {
                                 Text(item.name)
-                                    .font(.headline.weight(.semibold))
-                                    .foregroundStyle(Color.black.opacity(0.92))
+                                    .font(.sign(.headline).weight(.semibold))
+                                    .foregroundStyle(.primary)
 
                                 HStack(spacing: 8) {
                                     Text(prettyCategory(item.category))
-                                        .font(.caption.weight(.bold))
+                                        .font(.sign(.caption).weight(.bold))
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 5)
-                                        .background(categoryColor(item.category).opacity(0.14), in: Capsule())
+                                        .background(categoryColor(item.category).opacity(0.14), in: RoundedRectangle(cornerRadius: 4))
                                         .foregroundStyle(categoryColor(item.category))
 
                                     Text(distanceLabel(item.distance_m))
-                                        .font(.caption)
+                                        .font(.sign(.caption))
                                         .foregroundStyle(.secondary)
                                 }
                             }
@@ -752,7 +709,7 @@ private struct StreetContextPage: View {
                         .padding(.vertical, 6)
                     }
                 } footer: {
-                    Text("Nearby places are secondary context. The main card stays focused on the street name itself.")
+                    Text("Nearby places are secondary context. The main card stays focused on the street name itself.").font(.sign(.footnote))
                 }
             }
             .navigationTitle("Street Context")
@@ -795,8 +752,8 @@ private struct HistoryImageView: View {
                 }
             } else if wikipediaSummaryURL != nil && !hasAttemptedResolution {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color.black.opacity(0.05))
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(Color(.secondarySystemBackground))
                     ProgressView()
                 }
                 .task {
@@ -831,8 +788,8 @@ private struct HistoryImageView: View {
                 historyImageFallback
             case .empty:
                 ZStack {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color.black.opacity(0.05))
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(Color(.secondarySystemBackground))
                     ProgressView()
                 }
             @unknown default:
@@ -860,10 +817,10 @@ private struct HistoryImageView: View {
 
     private var historyImageFallback: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.black.opacity(0.05))
+            RoundedRectangle(cornerRadius: 4)
+                .fill(Color(.secondarySystemBackground))
             Image(systemName: "photo")
-                .font(.title2.weight(.semibold))
+                .font(.sign(.title2).weight(.semibold))
                 .foregroundStyle(.secondary)
         }
     }
@@ -892,18 +849,18 @@ private struct JourneyHistoryView: View {
                             ForEach(session.visits) { visit in
                                 VStack(alignment: .leading, spacing: 6) {
                                     Text(visit.streetName)
-                                        .font(.headline)
+                                        .font(.sign(.headline))
                                     Text(dateFormatter.string(from: visit.timestamp))
-                                        .font(.caption)
+                                        .font(.sign(.caption))
                                         .foregroundStyle(.secondary)
                                     if let cross = visit.crossStreet, !cross.isEmpty {
                                         Text("Near \(cross)")
-                                            .font(.caption)
+                                            .font(.sign(.caption))
                                             .foregroundStyle(.secondary)
                                     }
                                     if let fact = visit.factSnippet, !fact.isEmpty {
                                         Text(fact)
-                                            .font(.subheadline)
+                                            .font(.sign(.subheadline))
                                             .lineLimit(3)
                                     }
                                 }

@@ -10,41 +10,41 @@ struct FavoritesView: View {
                     VStack(spacing: 16) {
                         Image(systemName: "heart.slash")
                             .font(.system(size: 36, weight: .semibold))
-                            .foregroundStyle(Color(red: 0.42, green: 0.27, blue: 0.17))
+                            .foregroundStyle(Theme.accent)
 
                         Text("No favorites yet")
-                            .font(.title3.weight(.bold))
+                            .font(.sign(.title3).weight(.bold))
 
                         Text("Tap the heart on any street card to save it here.")
-                            .font(.subheadline)
+                            .font(.sign(.subheadline))
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 40)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color(red: 0.92, green: 0.89, blue: 0.84).ignoresSafeArea())
+                    .background(Color(.systemBackground).ignoresSafeArea())
                 } else {
                     List {
                         ForEach(journeyStore.favorites) { visit in
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(visit.streetName)
-                                    .font(.headline.weight(.bold))
+                                    .font(.sign(.headline).weight(.bold))
 
                                 if let neighborhood = visit.neighborhood {
                                     HStack(spacing: 6) {
                                         Circle()
-                                            .fill(Color(red: 0.40, green: 0.24, blue: 0.14))
+                                            .fill(Theme.accent)
                                             .frame(width: 6, height: 6)
                                         Text(neighborhood)
-                                            .font(.caption.weight(.semibold))
-                                            .foregroundStyle(Color(red: 0.40, green: 0.24, blue: 0.14))
+                                            .font(.sign(.caption).weight(.semibold))
+                                            .foregroundStyle(Theme.accent)
                                     }
                                 }
 
                                 if let fact = visit.factSnippet, !fact.isEmpty,
                                    !fact.contains("still being researched") {
                                     Text(fact)
-                                        .font(.subheadline)
+                                        .font(.sign(.subheadline))
                                         .foregroundStyle(.secondary)
                                         .lineLimit(3)
                                         .lineSpacing(2)

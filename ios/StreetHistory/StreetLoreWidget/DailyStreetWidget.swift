@@ -97,49 +97,29 @@ struct Provider: TimelineProvider {
     }
 }
 
-private let cream = Color(red: 0.957, green: 0.945, blue: 0.902)  // #F4F1E6
-private let ink   = Color(red: 0.137, green: 0.125, blue: 0.106)  // #23201B
-private let green = Color(red: 0.133, green: 0.318, blue: 0.235)  // #22513C
-
 struct StreetLoreWidgetView: View {
     var entry: FactEntry
     @Environment(\.widgetFamily) private var family
 
     private var isSmall: Bool { family == .systemSmall }
 
-    private var eyebrow: String {
-        entry.onWalk ? "ABOUT THIS STREET" : "DID YOU KNOW?"
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(spacing: 4) {
-                Image(systemName: entry.onWalk ? "figure.walk" : "signpost.right.fill")
-                    .font(.system(size: 10, weight: .bold))
-                Text(eyebrow)
-                    .font(.system(size: 9, weight: .bold))
-                    .tracking(0.8)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            .foregroundStyle(green)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(entry.onWalk ? "About this street" : "Did you know?")
+                .font(.sign(.caption2).weight(.bold))
+                .foregroundStyle(.secondary)
 
-            Text(entry.street)
-                .font(.system(size: isSmall ? 17 : 21, weight: .bold, design: .serif))
-                .foregroundStyle(ink)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
+            SignPlate(name: entry.street, size: isSmall ? 17 : 22)
 
             Text(entry.fact)
-                .font(.system(size: isSmall ? 11 : 13))
-                .foregroundStyle(ink.opacity(0.82))
-                .lineLimit(isSmall ? 4 : 6)
-                .lineSpacing(1)
+                .font(.sign(isSmall ? .caption2 : .footnote))
+                .foregroundStyle(.primary)
+                .lineLimit(isSmall ? 5 : 6)
 
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .containerBackground(cream, for: .widget)
+        .containerBackground(Color(.systemBackground), for: .widget)
     }
 }
 

@@ -58,6 +58,14 @@
 			);
 			target = D97D81A42F3BE49800933D15 /* StreetHistory */;
 		};
+		D9A11C0130CC000100E5B7A9 /* Exceptions for "StreetHistory" folder in "StreetLoreWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Overpass.ttf,
+				Theme.swift,
+			);
+			target = D96FCA7F301BC21800E5B7A9 /* StreetLoreWidgetExtension */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -73,6 +81,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				D97D81C02F3BE59800933D15 /* Exceptions for "StreetHistory" folder in "StreetHistory" target */,
+				D9A11C0130CC000100E5B7A9 /* Exceptions for "StreetHistory" folder in "StreetLoreWidgetExtension" target */,
 			);
 			path = StreetHistory;
 			sourceTree = "<group>";
