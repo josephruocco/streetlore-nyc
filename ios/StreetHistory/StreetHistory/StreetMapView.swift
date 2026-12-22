@@ -37,7 +37,7 @@ struct StreetMapView: UIViewRepresentable {
         map.delegate = context.coordinator
         map.showsUserLocation = true
         map.pointOfInterestFilter = .excludingAll
-        map.register(MKMarkerAnnotationView.self,
+        map.register(MKAnnotationView.self,
                      forAnnotationViewWithReuseIdentifier: Coordinator.reuseID)
         map.register(MKMarkerAnnotationView.self,
                      forAnnotationViewWithReuseIdentifier: MKMapViewDefaultClusterAnnotationViewReuseIdentifier)
@@ -124,21 +124,33 @@ struct StreetMapView: UIViewRepresentable {
                 return MKOverlayRenderer(overlay: overlay)
             }
             let r = MKPolylineRenderer(polyline: street)
-            r.strokeColor = Self.color(for: street.confidence).withAlphaComponent(0.9)
-            r.lineWidth = 5
+            r.strokeColor = Theme.signUI.withAlphaComponent(0.9)
+            r.lineWidth = 3
             r.lineCap = .round
             r.lineJoin = .round
             return r
         }
 
         func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
+            if annotation is MKClusterAnnotation {
+                let cluster = mapView.dequeueReusableAnnotationView(
+                    withIdentifier: MKMapViewDefaultClusterAnnotationViewReuseIdentifier, for: annotation)
+                if let marker = cluster as? MKMarkerAnnotationView {
+                    marker.markerTintColor = Theme.signUI
+                    marker.titleVisibility = .hidden
+                    marker.subtitleVisibility = .hidden
+                }
+                return cluster
+            }
             guard let fact = annotation as? FactAnnotation else { return nil }
-            let view = mapView.dequeueReusableAnnotationView(
-                withIdentifier: Self.reuseID, for: annotation) as? MKMarkerAnnotationView
-            view?.markerTintColor = Self.color(for: fact.fact.confidence)
-            view?.glyphImage = UIImage(systemName: fact.fact.isPlace ? "tree.fill" : "signpost.right.fill")
-            view?.displayPriority = .defaultLow
-            view?.clusteringIdentifier = "storiedStreet"
+            let view = mapView.dequeueReusableAnnotationView(withIdentifier: Self.reuseID, for: annotation)
+            let sign = signImage(fact.fact.street_name.capitalized)
+            view.image = sign
+            view.centerOffset = CGPoint(x: 0, y: -sign.size.height / 2)
+            view.displayPriority = .defaultLow
+            view.clusteringIdentifier = "storiedStreet"
+            view.isAccessibilityElement = true
+            view.accessibilityLabel = fact.title
             return view
         }
 
@@ -189,10 +201,31 @@ struct StreetMapView: UIViewRepresentable {
             }
         }
 
-        static func color(for confidence: Double) -> UIColor {
-            if confidence >= 0.85 { return UIColor(red: 0.13, green: 0.42, blue: 0.29, alpha: 1) }
-            if confidence >= 0.7 { return UIColor(red: 0.40, green: 0.24, blue: 0.14, alpha: 1) }
-            return UIColor(red: 0.55, green: 0.45, blue: 0.25, alpha: 1)
+        private let signs = NSCache<NSString, UIImage>()
+
+        /// A street sign on a short pole whose foot stands on the street.
+        private func signImage(_ name: String) -> UIImage {
+            if let hit = signs.object(forKey: name as NSString) { return hit }
+            let parts = Theme.signText(name)
+            let text = NSMutableAttributedString(string: parts.main, attributes: [
+                .font: Theme.uiFont(14, .heavy), .foregroundColor: UIColor.white])
+            if let suffix = parts.suffix {
+                text.append(NSAttributedString(string: " " + suffix, attributes: [
+                    .font: Theme.uiFont(8, .heavy), .foregroundColor: UIColor.white, .baselineOffset: 4]))
+            }
+            let words = text.size()
+            let plate = CGRect(x: 0, y: 0, width: ceil(words.width) + 14, height: 24)
+            let image = UIGraphicsImageRenderer(size: CGSize(width: plate.width, height: 36)).image { ctx in
+                UIColor.darkGray.setFill()
+                ctx.fill(CGRect(x: plate.midX - 1.5, y: 24, width: 3, height: 12))
+                Theme.signUI.setFill()
+                UIBezierPath(roundedRect: plate, cornerRadius: 4).fill()
+                UIColor.white.setStroke()
+                UIBezierPath(roundedRect: plate.insetBy(dx: 1.5, dy: 1.5), cornerRadius: 3).stroke()
+                text.draw(at: CGPoint(x: 7, y: (24 - words.height) / 2 + 1))
+            }
+            signs.setObject(image, forKey: name as NSString)
+            return image
         }
     }
 }

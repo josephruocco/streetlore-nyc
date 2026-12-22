@@ -5,51 +5,24 @@ import UIKit
 struct ShareCard: View {
     let headline: String       // big line, e.g. "42 streets"
     let subhead: String        // e.g. "explored in NYC"
-    let footnote: String?      // e.g. "Bay Ridge, Brooklyn — complete"
-
-    private let green = Color(red: 0.0, green: 0.42, blue: 0.30)
-    private let cream = Color(red: 0.96, green: 0.93, blue: 0.86)
+    let footnote: String?      // e.g. "of 918 storied NYC streets"
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 16) {
             Spacer()
-            VStack(spacing: 14) {
-                Text("N Y C")
-                    .font(.system(size: 22, weight: .bold))
-                    .tracking(6)
-                    .foregroundStyle(cream.opacity(0.85))
-                Rectangle().fill(cream.opacity(0.6)).frame(width: 120, height: 2)
-                Text(headline)
-                    .font(.system(size: 68, weight: .black, design: .rounded))
-                    .foregroundStyle(cream)
-                    .multilineTextAlignment(.center)
-                Text(subhead)
-                    .font(.system(size: 24, weight: .semibold))
-                    .foregroundStyle(cream.opacity(0.9))
-                if let footnote {
-                    Text(footnote)
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(cream.opacity(0.8))
-                        .multilineTextAlignment(.center)
-                        .padding(.top, 4)
-                }
+            SignPlate(name: headline, size: 72)
+            Text(subhead).font(.sign(size: 30).weight(.bold))
+            if let footnote {
+                Text(footnote).font(.sign(size: 19))
             }
-            .padding(40)
             Spacer()
-            Text("StreetLore")
-                .font(.system(size: 20, weight: .bold, design: .rounded))
-                .foregroundStyle(cream.opacity(0.75))
-                .padding(.bottom, 28)
+            RoadLine()
+            Text("StreetLore").font(.sign(size: 20).weight(.heavy))
         }
-        .frame(width: 400, height: 500)
-        .background(
-            ZStack {
-                green
-                RoundedRectangle(cornerRadius: 0)
-                    .stroke(cream.opacity(0.7), lineWidth: 6)
-                    .padding(18)
-            }
-        )
+        .foregroundStyle(.white)
+        .padding(32)
+        .frame(width: 400, height: 500, alignment: .leading)
+        .background(Theme.asphalt)
     }
 
     @MainActor
